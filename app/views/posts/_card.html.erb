@@ -1,0 +1,9 @@
+<article class="post-card">
+  <div class="card-author"><%= link_to profile_path(post.user.username), class: "identity" do %><span class="<%= avatar_class(post.user) %>"><%= initials(post.user) %></span><span><strong><%= post.user.display_name %></strong><small><%= post.location.presence || "@#{post.user.username}" %></small></span><% end %><span class="post-age"><%= time_ago_in_words(post.created_at) %> ago</span></div>
+  <%= link_to post_path(post), class: "card-image #{'text-cover' unless post.photo.attached? || post.demo_image.present?}" do %>
+    <% if post.photo.attached? || post.demo_image.present? %><%= photo_for(post, alt: post.title, loading: "lazy") %><% else %><span><%= post.title %></span><% end %>
+    <span class="image-topic"><%= post.topic %></span>
+  <% end %>
+  <div class="card-body"><h2><%= link_to post.title, post %></h2><p><%= truncate(post.caption, length: 125) %></p></div>
+  <%= render "posts/actions", post: post %>
+</article>

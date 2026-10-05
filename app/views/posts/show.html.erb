@@ -1,0 +1,14 @@
+<% content_for :title, @post.title %>
+<%= link_to "← Back to the feed", root_path, class: "back-link" %>
+<div class="detail-layout"><article class="post-detail">
+  <div class="card-author"><%= link_to profile_path(@post.user.username), class: "identity" do %><span class="<%= avatar_class(@post.user) %>"><%= initials(@post.user) %></span><span><strong><%= @post.user.display_name %></strong><small><%= @post.created_at.strftime("%B %d, %Y") %></small></span><% end %><span class="chip"><%= @post.topic %></span></div>
+  <% if @post.photo.attached? || @post.demo_image.present? %><div class="detail-image"><%= photo_for(@post, alt: @post.title) %></div><% end %>
+  <div class="detail-copy"><% if @post.location.present? %><span class="location"><%= icon("pin", size: 15) %><%= @post.location %></span><% end %><h1><%= @post.title %></h1><div class="prose"><%= simple_format @post.caption %></div>
+  <% if Current.user == @post.user %><div class="owner-actions"><%= link_to "Edit post", edit_post_path(@post), class: "text-link" %><%= button_to "Delete post", @post, method: :delete, class: "text-button danger", data: { turbo_confirm: "Delete this post and its comments? This cannot be undone." } %></div><% end %></div>
+  <%= render "posts/actions", post: @post %>
+</article>
+<section class="comments-panel" id="comments"><span class="eyebrow">THE CONVERSATION</span><h2>A few words go a long way.</h2><%= render "shared/errors", record: @comment %>
+  <% if authenticated? %><%= form_with model: [@post, @comment], class: "comment-form" do |form| %><%= form.label :body, "Add to the conversation" %><%= form.text_area :body, rows: 3, maxlength: 500, required: true, placeholder: "What caught your eye?" %><%= form.submit "Post comment", class: "button" %><% end %><% else %><p><%= link_to "Sign in", new_session_path, class: "text-link" %> to join the conversation.</p><% end %>
+  <% @comments.each do |comment| %><article class="comment"><div class="identity"><span class="<%= avatar_class(comment.user) %>"><%= initials(comment.user) %></span><span><%= link_to comment.user.display_name, profile_path(comment.user.username), class: "text-link" %><small><%= time_ago_in_words(comment.created_at) %> ago</small></span></div><p><%= comment.body %></p><% if Current.user == comment.user %><%= button_to "Delete", comment_path(comment), method: :delete, class: "text-button muted", data: { turbo_confirm: "Delete your comment?" } %><% end %></article><% end %>
+  <% if @comments.empty? %><p class="muted">Be the first to leave a little note.</p><% end %>
+</section></div>

@@ -1,0 +1,32 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Start Fieldnotes",
+      "type": "process",
+      "command": "D:\\OmarDev\\tools\\Ruby34\\bin\\ruby.exe",
+      "args": ["bin/rails", "server", "-b", "127.0.0.1", "-p", "3001"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Grant admin to username",
+      "type": "process",
+      "command": "D:\\OmarDev\\tools\\Ruby34\\bin\\ruby.exe",
+      "args": ["bin/rake", "fieldnotes:promote[${input:adminUsername}]"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Run RSpec tests",
+      "type": "shell",
+      "command": "$env:Path='D:\\OmarDev\\tools\\Ruby34\\bin;'+$env:Path; bundle exec rspec",
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": [],
+      "group": { "kind": "test", "isDefault": true }
+    }
+  ],
+  "inputs": [
+    { "id": "adminUsername", "type": "promptString", "description": "Your existing Fieldnotes username (not your password)" }
+  ]
+}
