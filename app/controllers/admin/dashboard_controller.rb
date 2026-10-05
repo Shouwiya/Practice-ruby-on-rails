@@ -9,7 +9,7 @@ module Admin
     end
 
     def moderate
-      post = Post.find(params[:id])
+      post = Post.find_by!(slug: params[:id])
       post.update!(hidden: params[:hidden] == "true")
       redirect_to admin_root_path, notice: post.hidden? ? "Post hidden from public feeds." : "Post restored.", status: :see_other
     end

@@ -1,6 +1,6 @@
 class CommentsController < ApplicationController
   def create
-    @post = Post.visible.find(params[:post_id])
+    @post = Post.visible.find_by!(slug: params[:post_id])
     @comment = @post.comments.new(params.expect(comment: [:body]))
     @comment.user = Current.user
     if @comment.save

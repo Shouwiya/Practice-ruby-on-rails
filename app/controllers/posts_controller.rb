@@ -25,7 +25,10 @@ class PostsController < ApplicationController
   end
 
   def show
-    @post = Post.visible.for_feed.find(params[:id])
+    if params[:id].to_s.match?(/\A\d+\z/)
+      return redirect_to post_path(Post.visible.find(params[:id])), status: :moved_permanently
+    end
+    @post = Post.visible.for_feed.find_by!(slug: params[:id])
     @comments = @post.comments.includes(:user).order(:created_at)
     @comment = Comment.new
   end
@@ -62,7 +65,7 @@ class PostsController < ApplicationController
   private
 
   def set_owned_post
-    @post = Current.user.posts.find(params[:id])
+    @post = Current.user.posts.find_by!(slug: params[:id])
   end
 
   def post_params

@@ -54,4 +54,27 @@ RSpec.describe "Social models", type: :model do
     post = user.posts.create!(title: "Morning", caption: "A quiet morning")
     expect(Comment.new(user: user, post: post, body: " ")).not_to be_valid
   end
+
+  it "creates distinct readable slugs for duplicate titles without changing foreign keys" do
+    user = create_member
+    first = user.posts.create!(title: "Morning Coffee!", caption: "First cup")
+    second = user.posts.create!(title: "Morning Coffee!", caption: "Second cup")
+    expect(first.slug).to match(/\Amorning-coffee-[a-f0-9]{12}\z/)
+    expect(second.slug).not_to eq(first.slug)
+    expect(first.to_param).to eq(first.slug)
+    expect(first.user_id).to eq(user.id)
+    expect(user.posts.find(first.id).id).to eq(first.id)
+  end
+
+  it "keeps shared links stable after editing a title" do
+    post = create_member.posts.create!(title: "Morning", caption: "A quiet morning")
+    original_slug = post.slug
+    post.update!(title: "Evening")
+    expect(post.reload.slug).to eq(original_slug)
+  end
+
+  it "provides a safe slug when a title has no URL-friendly letters" do
+    post = create_member.posts.create!(title: "!!!", caption: "A moment")
+    expect(post.slug).to match(/\Apost-[a-f0-9]{12}\z/)
+  end
 end

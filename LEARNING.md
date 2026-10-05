@@ -38,6 +38,8 @@ POST /posts -> PostsController#create
 -> @post.save validates and inserts a database row
 -> success redirects to GET /posts/:id; failure renders the form with errors.
 
+Post URLs now use slugs: the route's :id parameter contains the slug, and show finds it with find_by!(slug: params[:id]). Database IDs and foreign keys stay numeric. See FORMS_WALKTHROUGH.md for the next lesson.
+
 ## Authentication versus authorization
 Authentication: SessionsController checks email/password using bcrypt and issues a signed session cookie.
 Authorization: PostsController loads edits through Current.user.posts.

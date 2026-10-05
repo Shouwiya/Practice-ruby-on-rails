@@ -18,6 +18,16 @@ RSpec.describe "Fieldnotes", type: :request do
     expect(response).to redirect_to(new_session_path)
   end
 
+  it "uses slugs in rendered links and redirects old numeric links" do
+    get root_path
+    expect(response.body).to include("/posts/#{entry.slug}")
+    get "/posts/#{entry.id}"
+    expect(response).to have_http_status(:moved_permanently)
+    expect(response).to redirect_to(post_path(entry))
+    follow_redirect!
+    expect(response).to have_http_status(:ok)
+  end
+
   it "creates a member even if signup submits an admin role" do
     password = SecureRandom.hex(20)
     expect {

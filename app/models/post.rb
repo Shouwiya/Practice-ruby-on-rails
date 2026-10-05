@@ -18,8 +18,23 @@ class Post < ApplicationRecord
   validates :topic, inclusion: { in: TOPICS }
   validates :demo_image, inclusion: { in: DEMO_IMAGES }, allow_nil: true
   validate :acceptable_photo
+  before_validation :assign_slug, on: :create
+  validates :slug, presence: true, uniqueness: true
+  attr_readonly :slug
+
+  # Route helpers use this readable identifier; database associations still use id.
+  def to_param
+    slug
+  end
 
   private
+
+  def assign_slug
+    return if slug.present?
+
+    base = title.to_s.parameterize.presence || "post"
+    self.slug = "#{base}-#{SecureRandom.hex(6)}"
+  end
 
   def acceptable_photo
     return unless photo.attached?
