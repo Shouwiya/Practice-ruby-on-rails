@@ -1,15 +1,15 @@
 class PostsController < ApplicationController
-  allow_unauthenticated_access only: %i[index show]
+  skip_before_action :authenticate_user!, only: %i[index show]
   before_action :set_owned_post, only: %i[edit update destroy]
 
   def index
     @tab = params[:tab].in?(%w[following saved]) ? params[:tab] : "discover"
-    return request_authentication if @tab != "discover" && !authenticated?
+    return authenticate_user! if @tab != "discover" && !user_signed_in?
     @query = params[:q].to_s.strip.first(100)
     @topic = params[:topic].presence
     posts = Post.visible.for_feed.recent
-    posts = posts.where(user_id: Current.user.following.select(:id)) if @tab == "following"
-    posts = posts.where(id: Current.user.bookmarks.select(:post_id)) if @tab == "saved"
+    posts = posts.where(user_id: current_user.following.select(:id)) if @tab == "following"
+    posts = posts.where(id: current_user.bookmarks.select(:post_id)) if @tab == "saved"
     posts = posts.where(topic: @topic) if @topic.in?(Post::TOPICS)
     if @query.present?
       term = "%#{Post.sanitize_sql_like(@query)}%"
@@ -19,7 +19,7 @@ class PostsController < ApplicationController
     @posts = posts.offset((@page - 1) * 8).limit(9).to_a
     @has_more = @posts.length > 8
     @posts = @posts.first(8)
-    @suggested_users = User.where.not(id: Current.user&.id).order(:id).limit(3)
+    @suggested_users = User.where.not(id: current_user&.id).order(:id).limit(3)
     @post_count = Post.visible.count
     @member_count = User.count
   end
@@ -34,11 +34,11 @@ class PostsController < ApplicationController
   end
 
   def new
-    @post = Current.user.posts.new
+    @post = current_user.posts.new
   end
 
   def create
-    @post = Current.user.posts.new(post_params)
+    @post = current_user.posts.new(post_params)
     if @post.save
       redirect_to @post, notice: "Your fieldnote is out in the world."
     else
@@ -65,7 +65,7 @@ class PostsController < ApplicationController
   private
 
   def set_owned_post
-    @post = Current.user.posts.find_by!(slug: params[:id])
+    @post = current_user.posts.find_by!(slug: params[:id])
   end
 
   def post_params

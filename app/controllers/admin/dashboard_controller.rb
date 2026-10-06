@@ -17,7 +17,7 @@ module Admin
     private
 
     def require_admin
-      render "admin/forbidden", status: :forbidden unless Current.user.admin?
+      render "admin/forbidden", status: :forbidden unless current_user.admin?
     end
   end
 end
