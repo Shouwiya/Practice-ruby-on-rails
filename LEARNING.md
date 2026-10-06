@@ -16,7 +16,7 @@ Gemfile.lock records the exact resolved versions for reproducible installs.
 RSpec is the testing framework. Run bundle exec rspec.
 
 ## The relationships
-User has many Posts, Comments, Likes, Bookmarks, and Sessions.
+User has many Posts, Comments, Likes, Bookmarks, and Follow relationships.
 Post belongs to User and has many Comments, Likes, and Bookmarks.
 Comment belongs to both User and Post.
 Like and Bookmark connect one User with one Post; a database unique index prevents duplicates.
@@ -33,17 +33,17 @@ GET / -> config/routes.rb (root posts#index)
 
 ## Request trace: create a post
 POST /posts -> PostsController#create
--> require_authentication checks the session
--> Current.user.posts.new(post_params) sets ownership from the signed-in user
+-> authenticate_user! checks the session
+-> current_user.posts.new(post_params) sets ownership from the signed-in user
 -> @post.save validates and inserts a database row
 -> success redirects to GET /posts/:id; failure renders the form with errors.
 
 Post URLs now use slugs: the route's :id parameter contains the slug, and show finds it with find_by!(slug: params[:id]). Database IDs and foreign keys stay numeric. See FORMS_WALKTHROUGH.md for the next lesson.
 
 ## Authentication versus authorization
-Authentication: SessionsController checks email/password using bcrypt and issues a signed session cookie.
-Authorization: PostsController loads edits through Current.user.posts.
-Admin::DashboardController checks Current.user.admin? before every admin action.
+Authentication: Devise verifies email/password with bcrypt; Warden restores the user from the Rails session on later requests.
+Authorization: PostsController loads edits through current_user.posts.
+Admin::DashboardController checks current_user.admin? before every admin action.
 Public signup never permits role. The local promotion rake task is the explicit way to grant it.
 Both account types share the secure sign-in foundation; the admin portal also checks the role.
 
