@@ -1,0 +1,32 @@
+{
+  "description": "Run isolated RSpec checks after agent tools change Fieldnotes source or specs.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "ruby \"$(git rev-parse --show-toplevel)/.codex/hooks/rspec_after_edit.rb\"",
+            "commandWindows": "powershell -NoProfile -Command \"& (Join-Path (git rev-parse --show-toplevel) '.codex/hooks/run.ps1')\"",
+            "timeout": 180,
+            "statusMessage": "Recording Fieldnotes source state"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "apply_patch|Edit|Write|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "ruby \"$(git rev-parse --show-toplevel)/.codex/hooks/rspec_after_edit.rb\"",
+            "commandWindows": "powershell -NoProfile -Command \"& (Join-Path (git rev-parse --show-toplevel) '.codex/hooks/run.ps1')\"",
+            "timeout": 180,
+            "statusMessage": "Checking Fieldnotes after edits"
+          }
+        ]
+      }
+    ]
+  }
+}
