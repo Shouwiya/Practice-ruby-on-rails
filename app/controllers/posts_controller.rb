@@ -22,15 +22,23 @@ class PostsController < ApplicationController
     @suggested_users = User.where.not(id: Current.user&.id).order(:id).limit(3)
     @post_count = Post.visible.count
     @member_count = User.count
+    respond_to do |format|
+      format.html
+      format.json { render json: { posts: @posts.map { |post| public_post_data(post) }, page: @page, has_more: @has_more } }
+    end
   end
 
   def show
     if params[:id].to_s.match?(/\A\d+\z/)
-      return redirect_to post_path(Post.visible.find(params[:id])), status: :moved_permanently
+      return redirect_to post_path(Post.visible.find(params[:id]), format: request.format.json? ? :json : nil), status: :moved_permanently
     end
     @post = Post.visible.for_feed.find_by!(slug: params[:id])
     @comments = @post.comments.includes(:user).order(:created_at)
     @comment = Comment.new
+    respond_to do |format|
+      format.html
+      format.json { render json: { post: public_post_data(@post) } }
+    end
   end
 
   def new
@@ -63,6 +71,13 @@ class PostsController < ApplicationController
   end
 
   private
+
+  # Explicit public fields: never serialize an entire User record.
+  def public_post_data(post)
+    post.as_json(only: %i[slug title caption location topic created_at updated_at]).merge(
+      "author" => { "username" => post.user.username, "display_name" => post.user.display_name }
+    )
+  end
 
   def set_owned_post
     @post = Current.user.posts.find_by!(slug: params[:id])
