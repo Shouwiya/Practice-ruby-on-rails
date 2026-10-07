@@ -2,6 +2,8 @@ module Authentication
   extend ActiveSupport::Concern
 
   included do
+    # Public pages also need the signed-in user's identity for owner controls.
+    before_action :resume_session
     before_action :require_authentication
     helper_method :authenticated?
   end
@@ -26,27 +28,35 @@ module Authentication
     end
 
     def find_session_by_cookie
-      Session.where(created_at: 2.weeks.ago..).find_by(id: cookies.signed[:session_id]) if cookies.signed[:session_id]
+      # New cookie name prevents obsolete pre-Devise sessions becoming valid again.
+      if id = cookies.signed[:fieldnotes_session_id]
+        Session.where(created_at: 2.weeks.ago..).find_by(id: id)
+      end
     end
 
     def request_authentication
-      session[:return_to_after_authenticating] = request.url
+      session[:return_to_after_authenticating] = request.fullpath if request.get?
       redirect_to new_session_path
     end
 
     def after_authentication_url
-      session.delete(:return_to_after_authenticating) || root_url
+      session.delete(:return_to_after_authenticating) || root_path
     end
 
-    def start_new_session_for(user)
-      user.sessions.create!(user_agent: request.user_agent, ip_address: request.remote_ip).tap do |session|
-        Current.session = session
-        cookies.signed[:session_id] = { value: session.id, httponly: true, same_site: :lax, secure: Rails.env.production?, expires: 2.weeks.from_now }
-      end
+    def start_new_session_for(user, remember: false)
+      return_to = session[:return_to_after_authenticating]
+      reset_session
+      session[:return_to_after_authenticating] = return_to
+      Current.session = user.sessions.create!(user_agent: request.user_agent, ip_address: request.remote_ip)
+      options = { value: Current.session.id, httponly: true, same_site: :lax, secure: Rails.env.production? }
+      options[:expires] = 2.weeks.from_now if remember
+      cookies.signed[:fieldnotes_session_id] = options
     end
 
     def terminate_session
-      Current.session.destroy
-      cookies.delete(:session_id)
+      Current.session&.destroy!
+      Current.reset
+      reset_session
+      cookies.delete(:fieldnotes_session_id)
     end
 end

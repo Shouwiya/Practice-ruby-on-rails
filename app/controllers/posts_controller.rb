@@ -4,7 +4,7 @@ class PostsController < ApplicationController
 
   def index
     @tab = params[:tab].in?(%w[following saved]) ? params[:tab] : "discover"
-    return request_authentication if @tab != "discover" && !authenticated?
+    return require_authentication if @tab != "discover" && !authenticated?
     @query = params[:q].to_s.strip.first(100)
     @topic = params[:topic].presence
     posts = Post.visible.for_feed.recent

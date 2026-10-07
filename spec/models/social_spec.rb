@@ -5,10 +5,10 @@ RSpec.describe "Social models", type: :model do
   include Accounts
 
   it "normalizes usernames and stores new accounts as members" do
-    user = User.new(username: "  Omar_Test ", display_name: "Omar", email_address: " OMAR@example.test ", password: SecureRandom.hex(20))
+    user = User.new(username: "  Omar_Test ", display_name: "Omar", email: " OMAR@example.test ", password: SecureRandom.hex(20))
     expect(user).to be_valid
     expect(user.username).to eq("omar_test")
-    expect(user.email_address).to eq("omar@example.test")
+    expect(user.email).to eq("omar@example.test")
     expect(user.role).to eq("member")
   end
 

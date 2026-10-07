@@ -9,7 +9,7 @@ people = [
 ]
 users = people.map do |username, name, bio|
   User.find_or_create_by!(username: username) do |user|
-    user.email_address = "#{username}@example.test"
+    user.email = "#{username}@example.test"
     user.display_name = name
     user.bio = bio
     user.password = SecureRandom.hex(24)

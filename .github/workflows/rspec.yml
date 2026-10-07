@@ -1,0 +1,38 @@
+name: RSpec
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rspec-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Rails specs (Windows / Ruby 3.4)
+    runs-on: windows-latest
+    timeout-minutes: 20
+    env:
+      RAILS_ENV: test
+      SECRET_KEY_BASE_DUMMY: "1"
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install Ruby and bundled dependencies
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.4"
+          bundler-cache: true
+      - name: Prepare isolated test database
+        run: ruby bin/rails db:prepare
+      - name: Check Rails autoloading
+        run: ruby bin/rails zeitwerk:check
+      - name: Run all RSpec examples
+        run: bundle exec rspec

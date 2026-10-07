@@ -28,9 +28,9 @@
     <div class="sidebar-bottom">
       <% if authenticated? %>
         <%= link_to profile_path(Current.user.username), class: "identity" do %><span class="<%= avatar_class(Current.user) %>"><%= initials(Current.user) %></span><span><strong><%= Current.user.display_name %></strong><small>@<%= Current.user.username %></small></span><% end %>
-        <%= button_to session_path, method: :delete, class: "icon-button", aria: { label: "Sign out" } do %><%= icon("logout") %><% end %>
+        <%= button_to destroy_session_path, method: :delete, class: "icon-button", aria: { label: "Sign out" } do %><%= icon("logout") %><% end %>
       <% else %>
-        <%= link_to "Sign in", new_session_path, class: "text-link" %><%= link_to "Join Fieldnotes", signup_path, class: "text-link accent" %>
+        <%= link_to "Sign in", new_session_path, class: "text-link" %><%= link_to "Join Fieldnotes", new_registration_path, class: "text-link accent" %>
       <% end %>
     </div>
   </aside>

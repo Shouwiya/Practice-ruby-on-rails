@@ -16,7 +16,7 @@ Gemfile.lock records the exact resolved versions for reproducible installs.
 RSpec is the testing framework. Run bundle exec rspec.
 
 ## The relationships
-User has many Posts, Comments, Likes, Bookmarks, and Sessions.
+User has many Posts, Comments, Likes, Bookmarks, and Follow relationships.
 Post belongs to User and has many Comments, Likes, and Bookmarks.
 Comment belongs to both User and Post.
 Like and Bookmark connect one User with one Post; a database unique index prevents duplicates.
@@ -41,7 +41,7 @@ POST /posts -> PostsController#create
 Post URLs now use slugs: the route's :id parameter contains the slug, and show finds it with find_by!(slug: params[:id]). Database IDs and foreign keys stay numeric. See FORMS_WALKTHROUGH.md for the next lesson.
 
 ## Authentication versus authorization
-Authentication: SessionsController checks email/password using bcrypt and issues a signed session cookie.
+Authentication: User.authenticate_by checks email/password using has_secure_password and bcrypt. A signed cookie identifies a database Session; the Authentication concern restores Current.session and Current.user on each request.
 Authorization: PostsController loads edits through Current.user.posts.
 Admin::DashboardController checks Current.user.admin? before every admin action.
 Public signup never permits role. The local promotion rake task is the explicit way to grant it.
@@ -64,5 +64,5 @@ Uploaded files use normal public Active Storage signed URLs; hiding a post is no
 Profiles show the latest 24 posts; feed pages contain eight posts.
 Admin lists show the latest 50 records.
 Email verification, password recovery delivery, messaging, notifications, private accounts and deployment are not part of this version.
-Generated password-reset templates/controllers are unused: no reset routes are exposed.
+Password-reset routes return 503 until real email delivery is configured; recovery is tested with in-memory mail only.
 Use only local learning data until production security and hosting are reviewed.

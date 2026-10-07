@@ -1,9 +1,12 @@
 Rails.application.routes.draw do
   root "posts#index"
-  resource :session, only: [:new, :create, :destroy]
-  get "signup", to: "registrations#new"
-  post "signup", to: "registrations#create"
-  get "admin/login", to: "sessions#new", defaults: { admin_portal: true }, as: :admin_login
+  get "sign_in", to: "sessions#new", as: :new_session
+  post "sign_in", to: "sessions#create", as: :session
+  delete "sign_out", to: "sessions#destroy", as: :destroy_session
+  get "sign_up", to: "registrations#new", as: :new_registration
+  post "sign_up", to: "registrations#create", as: :registration
+  get "admin/login", to: "sessions#new", defaults: { admin_portal: "true" }, as: :admin_login
+  resources :passwords, param: :token, only: %i[new create edit update]
   get "profile/edit", to: "profiles#edit", as: :edit_profile
   patch "profile", to: "profiles#update", as: :update_profile
   get "people/:username", to: "profiles#show", as: :profile
