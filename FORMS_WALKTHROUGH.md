@@ -52,7 +52,7 @@ Click Share your moment
 -> POST /posts
 -> config/routes.rb chooses PostsController#create
 -> post_params permits the form fields
--> current_user.posts.new(post_params) sets the owner
+-> Current.user.posts.new(post_params) sets the owner
 -> save validates the model, assigns a slug, and inserts a database row
 -> redirect to GET /posts/your-slug
 -> show looks up the Post by slug

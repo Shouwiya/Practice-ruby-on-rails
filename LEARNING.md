@@ -33,17 +33,17 @@ GET / -> config/routes.rb (root posts#index)
 
 ## Request trace: create a post
 POST /posts -> PostsController#create
--> authenticate_user! checks the session
--> current_user.posts.new(post_params) sets ownership from the signed-in user
+-> require_authentication checks the session
+-> Current.user.posts.new(post_params) sets ownership from the signed-in user
 -> @post.save validates and inserts a database row
 -> success redirects to GET /posts/:id; failure renders the form with errors.
 
 Post URLs now use slugs: the route's :id parameter contains the slug, and show finds it with find_by!(slug: params[:id]). Database IDs and foreign keys stay numeric. See FORMS_WALKTHROUGH.md for the next lesson.
 
 ## Authentication versus authorization
-Authentication: Devise verifies email/password with bcrypt; Warden restores the user from the Rails session on later requests.
-Authorization: PostsController loads edits through current_user.posts.
-Admin::DashboardController checks current_user.admin? before every admin action.
+Authentication: User.authenticate_by checks email/password using has_secure_password and bcrypt. A signed cookie identifies a database Session; the Authentication concern restores Current.session and Current.user on each request.
+Authorization: PostsController loads edits through Current.user.posts.
+Admin::DashboardController checks Current.user.admin? before every admin action.
 Public signup never permits role. The local promotion rake task is the explicit way to grant it.
 Both account types share the secure sign-in foundation; the admin portal also checks the role.
 
@@ -64,5 +64,5 @@ Uploaded files use normal public Active Storage signed URLs; hiding a post is no
 Profiles show the latest 24 posts; feed pages contain eight posts.
 Admin lists show the latest 50 records.
 Email verification, password recovery delivery, messaging, notifications, private accounts and deployment are not part of this version.
-Generated password-reset templates/controllers are unused: no reset routes are exposed.
+Password-reset routes return 503 until real email delivery is configured; recovery is tested with in-memory mail only.
 Use only local learning data until production security and hosting are reviewed.

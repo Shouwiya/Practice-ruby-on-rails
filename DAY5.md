@@ -1,7 +1,7 @@
 # Day 5 — one step at a time
 
 The technical starting point is prepared. Completing this worksheet, your skill, and your solo app is your part of the learning gate.
-Fieldnotes already has Devise authentication, validations, and a passing test suite.
+Fieldnotes uses Rails built-in authentication patterns, validations, and RSpec tests.
 Do not regenerate authentication over the working app.
 
 ## 1. Validation tests
@@ -20,13 +20,13 @@ For the PDF's true red-to-green step, use the title-presence rule in your solo B
 
 ## 2. Trace authentication
 Open these in order:
-1. app/views/users/sessions/new.html.erb ? submits user[email] and user[password].
-2. app/controllers/users/sessions_controller.rb ? rate limits login before Devise checks credentials.
-3. app/models/user.rb ? Devise provides password verification.
-4. app/controllers/application_controller.rb ? authenticate_user! protects pages.
+1. app/views/sessions/new.html.erb: submits user[email] and user[password].
+2. app/controllers/sessions_controller.rb: rate limits login, then User.authenticate_by checks credentials.
+3. app/models/user.rb: has_secure_password provides bcrypt password verification.
+4. app/controllers/concerns/authentication.rb: require_authentication protects pages.
 
 Next request:
-browser session cookie -> Rails session -> Devise/Warden -> User -> current_user.
+signed fieldnotes_session_id cookie -> Session row -> Current.session -> Current.user.
 Cookies and passwords are credentials: do not print them, paste them, or copy them into this worksheet.
 Sign out clears authentication and the remember-me cookie.
 See AUTHENTICATION.md for migration details and local email limitations.

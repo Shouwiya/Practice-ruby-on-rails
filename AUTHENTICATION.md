@@ -1,89 +1,94 @@
-# Fieldnotes authentication — Phase 1
+﻿# Fieldnotes: Rails authentication you can trace
 
-Devise 5.0.4 now handles authentication. The existing page styling is retained.
-Drafts, the login redesign, slideshow and JavaScript enhancements are not part of this change.
+Fieldnotes now uses Rails 8's generated authentication pattern, adapted to the
+existing app. Devise is no longer a project dependency. No generator was run
+over existing models: its Authentication/Current/Session pattern was integrated
+without replacing existing data or social features.
 
-## Follow a request
+## Open these files in order
 
-1. `app/views/users/sessions/new.html.erb` submits `user[email]` and `user[password]` to `POST /sign_in`.
-2. `Users::SessionsController` checks the rate limit BEFORE authentication callbacks.
-3. Devise/Warden verifies the password against the User's bcrypt hash.
-4. Rails retains authentication in its protected session cookie. No plaintext password is stored there.
-5. On another request, Devise/Warden restores the User from that session; `current_user` returns that object.
-6. `authenticate_user!` redirects a guest to sign in. `current_user.posts` restricts edits to the owner's posts.
+1. config/routes.rb: GET /sign_in selects SessionsController#new.
+2. app/views/sessions/new.html.erb: the form submits user[email] and
+   user[password] to POST /sign_in (session_path).
+3. app/controllers/sessions_controller.rb: rate_limit runs before login;
+   User.authenticate_by checks the supplied credentials.
+4. app/models/user.rb: has_secure_password uses bcrypt and password_digest.
+   It verifies a password without decrypting a stored password.
+5. app/controllers/concerns/authentication.rb: start_new_session_for resets
+   the Rails session and creates a database Session belonging to the user.
+   It sends the signed fieldnotes_session_id cookie with HttpOnly/SameSite=Lax
+   and Secure in production. The cookie contains a signed session identifier,
+   never the password.
+6. app/models/session.rb: belongs_to :user connects sessions.user_id to users.id.
+7. On the next request, resume_session verifies the cookie and looks up an
+   unexpired Session. app/models/current.rb holds that session for the current
+   request and delegates user to it. Current.user is the logged-in User object.
+8. app/controllers/application_controller.rb includes Authentication.
+   require_authentication redirects guests; allow_unauthenticated_access marks
+   public actions. Public pages still restore the session to show owner controls.
+9. DELETE /sign_out reaches SessionsController#destroy: destroy the session row,
+   clear Current, reset the Rails session, and expire the authentication cookie.
 
-Authentication identifies someone. Authorization decides what that person may do.
-Admin access still requires `current_user.admin?`. Hiding a button is not authorization.
-Public signup permits username/display_name/email/password fields, never role.
+## Authentication versus authorization
 
-## Routes
+Authentication identifies the user. Authorization decides what they can do.
+PostsController uses Current.user.posts.find_by!(slug: params[:id]) for editing,
+updating and deleting. Admin::DashboardController checks Current.user.admin?.
+Signup permits email, username, display_name and passwords, never role or user_id.
+A hidden button is not an authorization check.
 
-| Method | Path | Purpose |
-|---|---|---|
-| GET | /sign_in | Login form |
-| POST | /sign_in | Authenticate |
-| DELETE | /sign_out | Logout |
-| GET | /sign_up | Signup form |
-| POST | /sign_up | Create member account |
-| GET | /admin/login | Same authentication, admin entry point |
+## Clean routes
 
-These paths use `devise_for`, `path` and `path_names`, not duplicate login routes.
-Devise also generates edit/update/delete/cancel registration routes. The custom
-registrations controller explicitly returns 404 for these: profile edits remain
-in ProfilesController and account deletion was not introduced.
+GET /sign_in -> sessions#new
+POST /sign_in -> sessions#create
+DELETE /sign_out -> sessions#destroy
+GET /sign_up -> registrations#new
+POST /sign_up -> registrations#create
+GET /admin/login -> sessions#new with admin_portal=true
 
-Password routes: GET /password/new, GET /password/edit, POST /password,
-PATCH/PUT /password. They return 503 until `config.x.password_reset_enabled`
-is enabled AFTER a real mail sender/delivery service is configured. There is no
-misleading forgot-password link. Recovery is verified with in-memory test mail.
-Do not enable development mail logging/previews that expose reset tokens.
+New helpers: new_session_path, session_path, destroy_session_path,
+new_registration_path, registration_path. Account deletion routes do not exist.
 
-## Database and compatibility
+## What differs from the stock generator
 
-`20261006090000_migrate_users_to_devise.rb` reversibly renames `email_address`
-to `email` and `password_digest` to `encrypted_password`. It adds nullable
-reset_password_token, reset_password_sent_at and remember_created_at, plus a
-unique reset-token index. Rails also renames the unique email index.
-Despite its name, encrypted_password stores a one-way bcrypt hash.
+The existing email column remains email (the stock example uses email_address).
+Signup and admin checks are app features, not generated signup functionality.
+Login and signup each allow 10 attempts per IP per 3 minutes with separate
+MemoryStore budgets. This is per process; multi-process deployment needs a
+shared rate-limit store. All sessions expire server-side after 14 days.
+Remember me makes the signed cookie persistent for up to 14 days; otherwise it
+is a browser-session cookie. Logout revokes the database session.
+The new cookie name intentionally ignores old Devise/pre-Devise logins.
 
-Before development migration, `script/verify_legacy_password.rb` created a
-disposable TEST user using has_secure_password, ran the real migration, checked
-Devise valid_password? with the SAME random password, rejected a different
-password, checked identity/index preservation, and verified the reverse migration.
-The test runs in a rollback transaction and logs no credentials. Re-run with:
+## Password preservation and migration
 
-    ruby bin/rails runner -e test script/verify_legacy_password.rb
+20261006190000_restore_rails_password_digest.rb reversibly renames
+users.encrypted_password to password_digest. It changes no password values.
+Before modifying development data, a disposable TEST user was created by
+Devise; its SAME password was accepted by has_secure_password after the actual
+migration, an incorrect password was rejected, and the reverse migration was
+verified. Credentials were not printed/exported. The test transaction rolled back.
+Development migration checks confirmed all user identities/profile data, all
+social/session/attachment table counts, and foreign-key integrity were preserved.
+The existing email column, user IDs and roles are unchanged.
+Old nullable Devise recovery/remember columns remain unused to avoid needless
+destructive schema changes. Historical migrations retain their historical names.
+Rolling back this migration requires switching to matching Devise application code.
 
-Old migration files retain historical column names intentionally. Active code,
-fixtures, specs, seeds and the current schema use email consistently.
-User IDs and social foreign keys stay unchanged. Existing users sign in again.
-The legacy sessions TABLE is retained but unused; no legacy session data was deleted.
-Rolling the database back also requires the corresponding older application code.
+## Recovery and local limits
 
-## Security behavior
-
-- Login and signup each allow 10 attempts per IP within 3 minutes, with separate budgets.
-- Limits run first, even when submitted credentials are valid; the eleventh request is blocked.
-- The dedicated MemoryStore works even if page caching is disabled. It is per process,
-  like the old development setup: multi-process deployment needs a shared store.
-- Regular logins expire after 14 days; optional remember-me lasts up to 14 days.
-- Logout clears the remembered login. Signed-in users are redirected off login/signup.
-- Owner-scoped lookups, admin role checks, self-follow and duplicate relationship
-  protections remain server-side. Login errors do not identify registered emails.
-
-## Replaced legacy code
-
-After the replacement passed authentication/social specs and the full suite, removed:
-SessionsController, RegistrationsController, PasswordsController, Authentication
-concern, Current and Session models, PasswordsMailer and their old auth/mail views.
-Custom Devise controllers live in app/controllers/users; auth views in app/views/users.
+PasswordsController and PasswordsMailer follow the Rails token-reset pattern.
+Recovery routes return 503 until config.x.password_reset_enabled is deliberately
+enabled after configuring real email delivery. No reset link is advertised yet.
+Successful reset invalidates the token and destroys the user's sessions.
+Tests use in-memory mail only; no actual recovery email was sent.
 
 ## Verification
 
-    bundle exec rspec spec/requests/authentication_spec.rb spec/requests/social_spec.rb
-    bundle exec rspec
-    ruby bin/rails zeitwerk:check
+bundle exec rspec
+ruby bin/rails zeitwerk:check
 
-RSpec covers valid/invalid login, signup, role escalation rejection, logout,
-protected redirects, signed-in redirects, admin restrictions, rate limits,
-remember-me, expiry, password recovery and existing social behavior.
+The suite checks login/logout, signup, admin restrictions, rate limits,
+remember-me/expiry, cookie tampering, database revocation, password reset,
+reversible password-column compatibility, and existing social behavior.
+This implementation is complete; understanding it is a separate learning gate.
