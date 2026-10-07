@@ -1,10 +1,12 @@
 Rails.application.routes.draw do
   root "posts#index"
-  devise_for :users, path: "", path_names: { sign_in: "sign_in", sign_out: "sign_out", registration: "sign_up", sign_up: "" },
-    controllers: { sessions: "users/sessions", registrations: "users/registrations", passwords: "users/passwords" }
-  devise_scope :user do
-    get "admin/login", to: "users/sessions#new", defaults: { admin_portal: "true" }, as: :admin_login
-  end
+  get "sign_in", to: "sessions#new", as: :new_session
+  post "sign_in", to: "sessions#create", as: :session
+  delete "sign_out", to: "sessions#destroy", as: :destroy_session
+  get "sign_up", to: "registrations#new", as: :new_registration
+  post "sign_up", to: "registrations#create", as: :registration
+  get "admin/login", to: "sessions#new", defaults: { admin_portal: "true" }, as: :admin_login
+  resources :passwords, param: :token, only: %i[new create edit update]
   get "profile/edit", to: "profiles#edit", as: :edit_profile
   patch "profile", to: "profiles#update", as: :update_profile
   get "people/:username", to: "profiles#show", as: :profile

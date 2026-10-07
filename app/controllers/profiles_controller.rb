@@ -1,5 +1,5 @@
 class ProfilesController < ApplicationController
-  skip_before_action :authenticate_user!, only: :show
+  allow_unauthenticated_access only: :show
 
   def show
     @user = User.find_by!(username: params[:username])
@@ -7,11 +7,11 @@ class ProfilesController < ApplicationController
   end
 
   def edit
-    @user = current_user
+    @user = Current.user
   end
 
   def update
-    @user = current_user
+    @user = Current.user
     if @user.update(params.expect(user: [:display_name, :bio]))
       redirect_to profile_path(@user.username), notice: "Profile updated."
     else

@@ -1,12 +1,12 @@
 <div class="post-actions">
-  <% liked = current_user && post.likes.any? { |like| like.user_id == current_user.id } %>
-  <% saved = current_user && post.bookmarks.any? { |bookmark| bookmark.user_id == current_user.id } %>
-  <% if user_signed_in? %>
+  <% liked = Current.user && post.likes.any? { |like| like.user_id == Current.user.id } %>
+  <% saved = Current.user && post.bookmarks.any? { |bookmark| bookmark.user_id == Current.user.id } %>
+  <% if authenticated? %>
     <%= button_to post_like_path(post), method: liked ? :delete : :post, class: "action-button #{'is-liked' if liked}", aria: { label: liked ? "Unlike post" : "Like post", pressed: liked } do %><%= icon("heart") %><span><%= post.likes.size %></span><% end %>
-  <% else %><%= link_to new_user_session_path, class: "action-button", aria: { label: "Sign in to like" } do %><%= icon("heart") %><span><%= post.likes.size %></span><% end %><% end %>
+  <% else %><%= link_to new_session_path, class: "action-button", aria: { label: "Sign in to like" } do %><%= icon("heart") %><span><%= post.likes.size %></span><% end %><% end %>
   <%= link_to post_path(post, anchor: "comments"), class: "action-button", aria: { label: "Read comments" } do %><%= icon("comment") %><span><%= post.comments.size %></span><% end %>
   <span class="action-spacer"></span>
-  <% if user_signed_in? %>
+  <% if authenticated? %>
     <%= button_to post_bookmark_path(post), method: saved ? :delete : :post, class: "action-button #{'is-saved' if saved}", aria: { label: saved ? "Unsave post" : "Save post", pressed: saved } do %><%= icon("bookmark") %><% end %>
-  <% else %><%= link_to new_user_session_path, class: "action-button", aria: { label: "Sign in to save" } do %><%= icon("bookmark") %><% end %><% end %>
+  <% else %><%= link_to new_session_path, class: "action-button", aria: { label: "Sign in to save" } do %><%= icon("bookmark") %><% end %><% end %>
 </div>

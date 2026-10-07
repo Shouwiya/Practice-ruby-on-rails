@@ -9,7 +9,7 @@ RSpec.describe "Fieldnotes", type: :request do
   let!(:entry) { author.posts.create!(title: "A quiet morning", caption: "A little light by the window.", topic: "Everyday") }
 
   it "renders the public feed, profile, detail and sign-in pages" do
-    [root_path, profile_path(author.username), post_path(entry), new_user_session_path, new_user_registration_path, admin_login_path].each do |path|
+    [root_path, profile_path(author.username), post_path(entry), new_session_path, new_registration_path, admin_login_path].each do |path|
       get path
       expect(response).to have_http_status(:ok), "Failed to render #{path}: #{response.status}"
     end
@@ -17,7 +17,7 @@ RSpec.describe "Fieldnotes", type: :request do
 
   it "redirects guests to sign in before writing" do
     expect { post posts_path, params: { post: { title: "Test", caption: "Test" } } }.not_to change(Post, :count)
-    expect(response).to redirect_to(new_user_session_path)
+    expect(response).to redirect_to(new_session_path)
   end
 
   it "uses slugs in rendered links and redirects old numeric links" do
@@ -33,14 +33,14 @@ RSpec.describe "Fieldnotes", type: :request do
   it "creates a member even if signup submits an admin role" do
     password = SecureRandom.hex(20)
     expect {
-      post new_user_registration_path, params: { user: { username: "newperson", display_name: "New Person", email: "new@example.test", password: password, password_confirmation: password, role: "admin" } }
+      post new_registration_path, params: { user: { username: "newperson", display_name: "New Person", email: "new@example.test", password: password, password_confirmation: password, role: "admin" } }
     }.to change(User, :count).by(1)
     expect(User.find_by!(username: "newperson").role).to eq("member")
     expect(response).to redirect_to(root_path)
   end
 
   it "shows form errors for invalid signup" do
-    post new_user_registration_path, params: { user: { username: "!", display_name: "", email: "bad", password: SecureRandom.hex(20) } }
+    post new_registration_path, params: { user: { username: "!", display_name: "", email: "bad", password: SecureRandom.hex(20) } }
     expect(response).to have_http_status(:unprocessable_content)
     expect(response.body).to include("A couple of things to check")
   end
@@ -168,21 +168,21 @@ RSpec.describe "Fieldnotes", type: :request do
   it "rejects member login through the admin portal" do
     password = SecureRandom.hex(20)
     author.update!(password: password)
-    post user_session_path, params: { user: { email: author.email, password: password }, admin_portal: "true" }
+    post session_path, params: { user: { email: author.email, password: password }, admin_portal: "true" }
     expect(response).to redirect_to(admin_login_path)
   end
 
   it "logs out and blocks later authenticated actions" do
     sign_in(author)
-    delete destroy_user_session_path
+    delete destroy_session_path
     get new_post_path
-    expect(response).to redirect_to(new_user_session_path)
+    expect(response).to redirect_to(new_session_path)
   end
 
   it "expires sessions after two weeks even if a browser retains the cookie" do
     sign_in(author)
     travel 15.days
     get new_post_path
-    expect(response).to redirect_to(new_user_session_path)
+    expect(response).to redirect_to(new_session_path)
   end
 end

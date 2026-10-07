@@ -1,5 +1,6 @@
 class User < ApplicationRecord
-  devise :database_authenticatable, :registerable, :recoverable, :rememberable, :validatable
+  has_secure_password
+  has_many :sessions, dependent: :destroy
   enum :role, { member: 0, admin: 1 }, default: :member
   has_many :posts, dependent: :destroy
   has_many :comments, dependent: :destroy

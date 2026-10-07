@@ -4,8 +4,8 @@
 
 one:
   email: one@example.com
-  encrypted_password: <%= fixture_password_hash %>
+  password_digest: <%= fixture_password_hash %>
 
 two:
   email: two@example.com
-  encrypted_password: <%= fixture_password_hash %>
+  password_digest: <%= fixture_password_hash %>

@@ -18,19 +18,19 @@
       <%= link_to root_path, class: "nav-item #{'active' if controller_name == 'posts' && action_name == 'index' && @tab == 'discover'}", aria: { label: "Discover" } do %><%= icon("compass") %><span>Discover</span><% end %>
       <%= link_to root_path(tab: "following"), class: "nav-item #{'active' if @tab == 'following'}", aria: { label: "Following" } do %><%= icon("home") %><span>Following</span><% end %>
       <%= link_to root_path(tab: "saved"), class: "nav-item #{'active' if @tab == 'saved'}", aria: { label: "Saved notes" } do %><%= icon("bookmark") %><span>Saved notes</span><% end %>
-      <% if user_signed_in? %>
-        <%= link_to profile_path(current_user.username), class: "nav-item", aria: { label: "My profile" } do %><%= icon("user") %><span>My profile</span><% end %>
-        <% if current_user.admin? %><%= link_to admin_root_path, class: "nav-item", aria: { label: "Moderation" } do %><%= icon("shield") %><span>Moderation</span><% end %><% end %>
+      <% if authenticated? %>
+        <%= link_to profile_path(Current.user.username), class: "nav-item", aria: { label: "My profile" } do %><%= icon("user") %><span>My profile</span><% end %>
+        <% if Current.user.admin? %><%= link_to admin_root_path, class: "nav-item", aria: { label: "Moderation" } do %><%= icon("shield") %><span>Moderation</span><% end %><% end %>
       <% end %>
     </nav>
     <%= link_to new_post_path, class: "button compose" do %><%= icon("plus") %> Create a post<% end %>
     <div class="sidebar-note"><span class="tiny-star">✳</span><p>Good things happen<br>when you pay attention.</p><span>A space for the things you notice.</span></div>
     <div class="sidebar-bottom">
-      <% if user_signed_in? %>
-        <%= link_to profile_path(current_user.username), class: "identity" do %><span class="<%= avatar_class(current_user) %>"><%= initials(current_user) %></span><span><strong><%= current_user.display_name %></strong><small>@<%= current_user.username %></small></span><% end %>
-        <%= button_to destroy_user_session_path, method: :delete, class: "icon-button", aria: { label: "Sign out" } do %><%= icon("logout") %><% end %>
+      <% if authenticated? %>
+        <%= link_to profile_path(Current.user.username), class: "identity" do %><span class="<%= avatar_class(Current.user) %>"><%= initials(Current.user) %></span><span><strong><%= Current.user.display_name %></strong><small>@<%= Current.user.username %></small></span><% end %>
+        <%= button_to destroy_session_path, method: :delete, class: "icon-button", aria: { label: "Sign out" } do %><%= icon("logout") %><% end %>
       <% else %>
-        <%= link_to "Sign in", new_user_session_path, class: "text-link" %><%= link_to "Join Fieldnotes", new_user_registration_path, class: "text-link accent" %>
+        <%= link_to "Sign in", new_session_path, class: "text-link" %><%= link_to "Join Fieldnotes", new_registration_path, class: "text-link accent" %>
       <% end %>
     </div>
   </aside>

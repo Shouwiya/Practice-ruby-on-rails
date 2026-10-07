@@ -6,7 +6,7 @@ module Accounts
   def sign_in(user)
     password = SecureRandom.hex(20)
     user.update!(password: password)
-    post user_session_path, params: { user: { email: user.email, password: password } }
+    post session_path, params: { user: { email: user.email, password: password } }
     expect(response).to have_http_status(:redirect)
   end
 end
