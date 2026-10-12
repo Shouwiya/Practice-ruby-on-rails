@@ -21,6 +21,9 @@ gem "bcrypt", "~> 3.1"
 # Windows does not include zoneinfo files, so bundle the tzinfo-data gem
 gem "tzinfo-data", platforms: %i[ windows jruby ]
 
+# Ruby 4 on Windows needs Fiddle for interactive console input.
+gem "fiddle", platforms: :windows
+
 # Reduces boot times through caching; required in config/boot.rb
 gem "bootsnap", require: false
 

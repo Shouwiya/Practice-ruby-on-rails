@@ -1,23 +1,149 @@
 <% content_for :title, @tab == "discover" ? "Discover" : @tab.capitalize %>
+
 <div class="feed-layout">
   <section class="feed-column">
-    <div class="section-heading"><div><span class="eyebrow">THE EVERYDAY, SEEN DIFFERENTLY</span><h1><%= { "discover" => "Out there. In here.", "following" => "Your kind of people.", "saved" => "Worth coming back to." }[@tab] %></h1><p><%= @tab == "discover" ? "A collection of moments, places, and perspectives." : (@tab == "following" ? "The latest from the people you follow." : "A little collection of things that stayed with you.") %></p></div><span class="issue-number">VOL.<br><strong>001</strong></span></div>
-    <% if @tab == "discover" && @query.blank? && @topic.blank? %>
-      <div class="editorial-banner"><div><span class="eyebrow">THE FIELDNOTES WAY</span><h2>Life doesn't need<br>a filter. Just a little<br><em>attention.</em></h2><%= link_to new_post_path, class: "banner-link" do %>Share your perspective <%= icon("arrow", size: 18) %><% end %></div><div class="banner-photo"><img src="/demo/coast.jpg" alt="Cliffs and quiet blue water along a coastline"><span>A slower kind of social.</span></div></div>
-    <% end %>
-    <div class="feed-toolbar"><div class="tabs"><%= link_to "Discover", root_path, class: @tab == "discover" ? "selected" : "" %><%= link_to "Following", root_path(tab: "following"), class: @tab == "following" ? "selected" : "" %><%= link_to "Saved", root_path(tab: "saved"), class: @tab == "saved" ? "selected" : "" %></div><span class="sort-label">Latest first ↓</span></div>
-    <div class="topic-filters" aria-label="Filter by topic"><%= link_to "All moments", root_path(tab: @tab, q: @query), class: @topic.blank? ? "chip selected" : "chip" %><% Post::TOPICS.each do |topic| %><%= link_to topic, root_path(tab: @tab, topic: topic, q: @query), class: @topic == topic ? "chip selected" : "chip" %><% end %></div>
-    <% if @query.present? %><p class="search-summary">Results for “<%= @query %>” <%= link_to "Clear search", root_path(tab: @tab) %></p><% end %>
-    <div class="post-grid">
-      <% @posts.each do |post| %><%= render "posts/card", post: post %><% end %>
+    <div class="section-heading">
+      <div>
+        <span class="eyebrow">THE EVERYDAY, SEEN DIFFERENTLY</span>
+        <h1>
+          <%= {
+                "discover" => "Out there. In here.",
+                "following" => "Your kind of people.",
+                "saved" => "Worth coming back to."
+              }[@tab] %>
+        </h1>
+        <p>
+          <%= if @tab == "discover"
+                "A collection of moments, places, and perspectives."
+              elsif @tab == "following"
+                "The latest from the people you follow."
+              else
+                "A little collection of things that stayed with you."
+              end %>
+        </p>
+      </div>
+      <span class="issue-number">VOL.<br><strong>001</strong></span>
     </div>
-    <% if @posts.empty? %><div class="empty-state"><%= icon("compass", size: 40) %><h2>A little room for something new.</h2><p><%= @tab == "following" ? "Follow a few people to bring their moments into your feed." : (@tab == "saved" ? "Tap the bookmark on a post to keep it here." : "No moments match this search yet.") %></p><%= link_to "Explore all moments", root_path, class: "button secondary" %></div><% end %>
-    <div class="pagination"><% if @page > 1 %><%= link_to "← Previous", root_path(tab: @tab, q: @query, topic: @topic, page: @page - 1), class: "text-link" %><% end %><% if @has_more %><%= link_to "More moments →", root_path(tab: @tab, q: @query, topic: @topic, page: @page + 1), class: "button secondary" %><% end %></div>
+
+    <% if @tab == "discover" && @query.blank? && @topic.blank? %>
+      <div class="editorial-banner">
+        <div>
+          <span class="eyebrow">THE FIELDNOTES WAY</span>
+          <h2>Life doesn't need<br>a filter. Just a little<br><em>attention.</em></h2>
+          <%= link_to new_post_path, class: "banner-link" do %>
+            Share your perspective <%= icon("arrow", size: 18) %>
+          <% end %>
+        </div>
+        <div class="banner-photo">
+          <img src="/demo/coast.jpg" alt="Cliffs and quiet blue water along a coastline">
+          <span>A slower kind of social.</span>
+        </div>
+      </div>
+    <% end %>
+
+    <div class="feed-toolbar">
+      <div class="tabs">
+        <%= link_to "Discover", root_path,
+              class: @tab == "discover" ? "selected" : "" %>
+        <%= link_to "Following", root_path(tab: "following"),
+              class: @tab == "following" ? "selected" : "" %>
+        <%= link_to "Saved", root_path(tab: "saved"),
+              class: @tab == "saved" ? "selected" : "" %>
+      </div>
+      <span class="sort-label">Latest first ↓</span>
+    </div>
+
+    <div class="topic-filters" aria-label="Filter by topic">
+      <%= link_to "All moments", root_path(tab: @tab, q: @query),
+            class: @topic.blank? ? "chip selected" : "chip" %>
+      <% Post::TOPICS.each do |topic| %>
+        <%= link_to topic, root_path(tab: @tab, topic: topic, q: @query),
+              class: @topic == topic ? "chip selected" : "chip" %>
+      <% end %>
+    </div>
+
+    <% if @query.present? %>
+      <p class="search-summary">
+        Results for “<%= @query %>”
+        <%= link_to "Clear search", root_path(tab: @tab) %>
+      </p>
+    <% end %>
+
+    <div class="post-grid">
+      <% @posts.each do |post| %>
+        <%= render "posts/card", post: post %>
+      <% end %>
+    </div>
+
+    <% if @posts.empty? %>
+      <div class="empty-state">
+        <%= icon("compass", size: 40) %>
+        <h2>A little room for something new.</h2>
+        <p>
+          <%= if @tab == "following"
+                "Follow a few people to bring their moments into your feed."
+              elsif @tab == "saved"
+                "Tap the bookmark on a post to keep it here."
+              else
+                "No moments match this search yet."
+              end %>
+        </p>
+        <%= link_to "Explore all moments", root_path, class: "button secondary" %>
+      </div>
+    <% end %>
+
+    <div class="pagination">
+      <% if @page > 1 %>
+        <%= link_to "← Previous",
+              root_path(tab: @tab, q: @query, topic: @topic, page: @page - 1),
+              class: "text-link" %>
+      <% end %>
+      <% if @has_more %>
+        <%= link_to "More moments →",
+              root_path(tab: @tab, q: @query, topic: @topic, page: @page + 1),
+              class: "button secondary" %>
+      <% end %>
+    </div>
   </section>
+
   <aside class="right-rail">
-    <div class="rail-intro"><span class="eyebrow">A NOTE FROM US</span><h3>Not everything<br>needs to go viral.</h3><p>Some things are worth sharing simply because they made you feel something.</p><span class="handwritten">Glad you're here.</span></div>
-    <div class="rail-section"><div class="rail-heading"><h3>People to discover</h3><span>↗</span></div><% @suggested_users.each do |user| %><%= link_to profile_path(user.username), class: "person-row" do %><span class="<%= avatar_class(user) %>"><%= initials(user) %></span><span><strong><%= user.display_name %></strong><small>@<%= user.username %></small></span><%= icon("arrow", size: 16) %><% end %><% end %></div>
-    <div class="weekly-prompt"><span class="eyebrow">A LITTLE CREATIVE NUDGE</span><span class="prompt-number">01 /</span><h3>Find beauty in<br>the ordinary.</h3><p>Your morning coffee. A familiar street. The light at 5 pm.</p><%= link_to new_post_path, class: "text-link" do %>Add your moment <span>↗</span><% end %></div>
-    <div class="community-count"><span><strong><%= @post_count %></strong> moments shared</span><span><strong><%= @member_count %></strong> different perspectives</span></div>
+    <div class="rail-intro">
+      <span class="eyebrow">A NOTE FROM US</span>
+      <h3>Not everything<br>needs to go viral.</h3>
+      <p>Some things are worth sharing simply because they made you feel something.</p>
+      <span class="handwritten">Glad you're here.</span>
+    </div>
+
+    <div class="rail-section">
+      <div class="rail-heading">
+        <h3>People to discover</h3>
+        <span>↗</span>
+      </div>
+      <% @suggested_users.each do |user| %>
+        <%= link_to profile_path(user.username), class: "person-row" do %>
+          <span class="<%= avatar_class(user) %>"><%= initials(user) %></span>
+          <span>
+            <strong><%= user.display_name %></strong>
+            <small>@<%= user.username %></small>
+          </span>
+          <%= icon("arrow", size: 16) %>
+        <% end %>
+      <% end %>
+    </div>
+
+    <div class="weekly-prompt">
+      <span class="eyebrow">A LITTLE CREATIVE NUDGE</span>
+      <span class="prompt-number">01 /</span>
+      <h3>Find beauty in<br>the ordinary.</h3>
+      <p>Your morning coffee. A familiar street. The light at 5 pm.</p>
+      <%= link_to new_post_path, class: "text-link" do %>
+        Add your moment <span>↗</span>
+      <% end %>
+    </div>
+
+    <div class="community-count">
+      <span><strong><%= @post_count %></strong> moments shared</span>
+      <span><strong><%= @member_count %></strong> different perspectives</span>
+    </div>
   </aside>
 </div>

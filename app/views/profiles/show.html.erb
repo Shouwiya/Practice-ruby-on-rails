@@ -1,7 +1,52 @@
 <% content_for :title, @user.display_name %>
-<section class="profile-header"><div class="profile-cover"><span>EVERY PERSON, A DIFFERENT PERSPECTIVE.</span><span>↗</span></div><div class="profile-info"><span class="<%= avatar_class(@user) %> profile-avatar"><%= initials(@user) %></span><div><h1><%= @user.display_name %></h1><span class="muted">@<%= @user.username %></span><p><%= @user.bio.presence || "Collecting little moments along the way." %></p><div class="profile-stats"><span><strong><%= @user.posts.visible.count %></strong> posts</span><span><strong><%= @user.followers.count %></strong> followers</span><span><strong><%= @user.following.count %></strong> following</span></div></div><div class="profile-cta">
-<% if Current.user == @user %><%= link_to "Edit profile", edit_profile_path, class: "button secondary" %><% elsif authenticated? %><% following = Current.user.following.exists?(@user.id) %><%= button_to following ? "Following · Unfollow" : "Follow", user_follow_path(@user), method: following ? :delete : :post, class: following ? "button secondary" : "button" %><% else %><%= link_to "Sign in to follow", new_session_path, class: "button secondary" %><% end %>
-</div></div></section>
-<div class="section-heading compact"><h2>Collected moments</h2><span class="muted">Latest first</span></div>
-<div class="post-grid profile-grid"><% @posts.each do |post| %><%= render "posts/card", post: post %><% end %></div>
-<% if @posts.empty? %><div class="empty-state"><h2>The first page is still unwritten.</h2><p>No public posts yet.</p></div><% end %>
+
+<section class="profile-header">
+  <div class="profile-cover">
+    <span>EVERY PERSON, A DIFFERENT PERSPECTIVE.</span><span>↗</span>
+  </div>
+  <div class="profile-info">
+    <span class="<%= avatar_class(@user) %> profile-avatar"><%= initials(@user) %></span>
+    <div>
+      <h1><%= @user.display_name %></h1>
+      <span class="muted">@<%= @user.username %></span>
+      <p><%= @user.bio.presence || "Collecting little moments along the way." %></p>
+      <div class="profile-stats">
+        <span><strong><%= @user.posts.visible.count %></strong> posts</span>
+        <span><strong><%= @user.followers.count %></strong> followers</span>
+        <span><strong><%= @user.following.count %></strong> following</span>
+      </div>
+    </div>
+
+    <div class="profile-cta">
+      <% if Current.user == @user %>
+        <%= link_to "Edit profile", edit_profile_path, class: "button secondary" %>
+      <% elsif authenticated? %>
+        <% following = Current.user.following.exists?(@user.id) %>
+        <%= button_to following ? "Following · Unfollow" : "Follow",
+              user_follow_path(@user),
+              method: following ? :delete : :post,
+              class: following ? "button secondary" : "button" %>
+      <% else %>
+        <%= link_to "Sign in to follow", new_session_path, class: "button secondary" %>
+      <% end %>
+    </div>
+  </div>
+</section>
+
+<div class="section-heading compact">
+  <h2>Collected moments</h2>
+  <span class="muted">Latest first</span>
+</div>
+
+<div class="post-grid profile-grid">
+  <% @posts.each do |post| %>
+    <%= render "posts/card", post: post %>
+  <% end %>
+</div>
+
+<% if @posts.empty? %>
+  <div class="empty-state">
+    <h2>The first page is still unwritten.</h2>
+    <p>No public posts yet.</p>
+  </div>
+<% end %>

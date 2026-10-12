@@ -99,6 +99,7 @@ GEM
     drb (2.2.3)
     erb (6.0.7)
     erubi (1.13.1)
+    fiddle (1.1.8)
     globalid (1.4.0)
       activesupport (>= 6.1)
     i18n (1.15.2)
@@ -295,6 +296,7 @@ DEPENDENCIES
   brakeman
   bundler-audit
   debug
+  fiddle
   importmap-rails
   propshaft
   puma (>= 5.0)
