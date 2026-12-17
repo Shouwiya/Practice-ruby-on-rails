@@ -1,79 +1,63 @@
 # Fieldnotes
 
-A photo-sharing Rails app with a responsive editorial interface, public profiles, posts, comments, likes, bookmarks, follows, and an admin moderation workspace.
+A Rails learning project for sharing photos and short posts. Built independently by Muhammad Omar Amjad during a short internship, with substantial AI assistance. This is a working learning demo for code review, not a production service.
 
-## Run on this laptop
+## Stack
+Ruby, Rails 8.1, SQLite, server-rendered ERB, Turbo, Stimulus and import maps. Authentication uses Rails sessions and bcrypt (`has_secure_password`). Photos use Active Storage. Tests use RSpec.
 
-Open this folder in VS Code. Choose **Terminal → Run Task → Start Fieldnotes**.
+## Run locally
+Install Ruby 3.4+ (the project pins 3.4.11) and Bundler. From the cloned repository:
 
-Or use PowerShell:
-
-```powershell
-cd D:\OmarDev\workspace\rails-learning\fieldnotes
-ruby bin/rails server -b 127.0.0.1 -p 3001
-```
-
-Open http://localhost:3001. If it is already running, just open the link.
-
-## Create your account and try admin access
-
-Use **Join Fieldnotes** to create your account in the browser.
-Passwords must be at least 12 characters. Never paste a password into chat.
-
-All public signups are ordinary members. To make your own account an admin, open a second project terminal:
-
-```powershell
-bundle exec rake "fieldnotes:promote[YOUR_USERNAME]"
-```
-
-Replace YOUR_USERNAME with the username you chose. Then use http://localhost:3001/admin/login.
-This is an explicit local operation; signup cannot choose an admin role.
-Alternatively, choose **Terminal → Run Task → Grant admin to username** in VS Code and enter your username.
-
-## What works
-
-- Sign up, sign in, sign out; separate admin sign-in entry.
-- Create, read, edit, delete your own posts.
-- Upload a JPEG, PNG, or WebP photo up to 5 MB, with a browser preview.
-- Public profiles and editable display name/bio.
-- Comments with author-only deletion.
-- Like/unlike; bookmark/unbookmark; follow/unfollow.
-- Search, topic filters, following feed, saved collection, feed pagination.
-- Admin counts, member list, and reversible post hiding.
-- Accessible form labels, mobile layout, empty states and validation feedback.
-
-## Tests
-
-```powershell
-ruby bin/rails db:migrate RAILS_ENV=test
-bundle exec rspec
-```
-
-RSpec uses a separate SQLite test database and transactional examples.
-The suite checks ownership, role escalation, admin restrictions, social interactions, uploads and validation.
-The app was also checked in Chrome at desktop and phone sizes.
-
-## Setup on another development machine
-
-Use Ruby 3.4+ and Rails dependencies declared in Gemfile.
-
-```powershell
+```sh
 bundle install
 ruby bin/rails db:prepare
 ruby bin/rails db:seed
+ruby bin/rails server -b 127.0.0.1 -p 3001
 ```
 
-Seeds are development-only and do not overwrite existing records.
-The fictional sample accounts cannot be signed into using a shared demo password. Make your own account.
+Open http://localhost:3001. No API keys or shared demo password are required locally. Create your own account using **Join Fieldnotes**; passwords require at least 12 characters. Development-only seeds create fictional content without overwriting existing records.
 
-## Data and scope
+## Features
+- Sign up, sign in and sign out using database-backed sessions.
+- Create, view, edit and delete your own posts with slug-based URLs.
+- Upload JPEG, PNG or WebP photos up to 5 MB, with browser preview.
+- Public profiles and editable display name/bio.
+- Comments, likes, bookmarks and follows, with server-side ownership checks.
+- Search, topic filters, following feed, saved posts and pagination.
+- Admin dashboard and reversible post hiding.
 
-Database: storage/development.sqlite3.
-Uploads: storage/.
-Both remain local and are excluded from Git, as are credentials and logs.
-This app is a local learning demo; email verification, recovery emails, chat, notifications and deployment are not configured.
-Hiding a post removes it from public app pages; it does not revoke previously shared Active Storage image URLs.
-Demo photo sources are listed in PHOTO_CREDITS.md.
+To review admin features, promote your own local account explicitly:
 
-Read **LEARNING.md** for the exact route → controller → model → database → view flow.
-Read **DEMO.md** for a short presentation plan.
+```sh
+bundle exec rake "fieldnotes:promote[YOUR_USERNAME]"
+```
+
+Then visit http://localhost:3001/admin/login. Public signup cannot grant admin privileges.
+
+## Verify
+```sh
+ruby bin/rails db:prepare RAILS_ENV=test
+ruby bin/rails zeitwerk:check
+bundle exec rspec
+```
+
+RSpec uses a separate SQLite test database and transactional examples. Tests cover authentication, ownership, role escalation, moderation, social interactions, uploads, validation and migration behaviour. GitHub Actions runs the application suite on Windows with Ruby 3.4.
+
+## Code review guide
+- `config/routes.rb`: request URLs.
+- `app/controllers/posts_controller.rb`: feed, search and post CRUD.
+- `app/controllers/concerns/authentication.rb`: session restoration and sign-in requirements.
+- `app/models/`: records, relationships and validation.
+- `app/views/`: server-rendered pages.
+- `app/javascript/controllers/photo_preview_controller.js`: image preview.
+- `db/schema.rb`: database structure; `db/migrate/`: schema history.
+- `spec/requests/` and `spec/models/`: behavioural tests.
+
+Read [LEARNING.md](LEARNING.md) for request traces, [AUTHENTICATION.md](AUTHENTICATION.md) for authentication details and [DEMO.md](DEMO.md) for a demonstration walkthrough.
+
+## Scope and limitations
+Development data and uploads live in `storage/` and are excluded from Git, along with credentials, environment files, logs and temporary files. Use fictional data when reviewing.
+
+Email verification, live password recovery delivery, messaging, notifications and production hosting are not configured. Password recovery is disabled until a delivery service is configured. Hiding a post does not revoke previously shared Active Storage image URLs. Authentication rate limiting uses per-process memory; production would need a shared store. This repository contains source code, not a hosted website.
+
+Demo photo attribution is in [PHOTO_CREDITS.md](PHOTO_CREDITS.md). Older personal worksheets and editor/agent tooling were backed up outside this repository during review preparation. Application code, migration history and application tests are preserved.
